@@ -1,0 +1,39 @@
+# electron-builder configuration: a single portable Windows .exe (no installer).
+# Build with:  node scripts/build-exe.mjs
+appId: com.apkstudio.pro
+productName: APK Studio Pro
+copyright: "Copyright © APK Studio Pro contributors"
+
+# electron-builder reads "main" from this metadata, so package.json does not need editing.
+extraMetadata:
+  main: electron/main.cjs
+
+directories:
+  output: release
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+
+# The JRE and reverse-engineering jars ship outside app.asar so they can be executed.
+extraResources:
+  - from: resources/tools
+    to: tools
+    filter:
+      - "**/*"
+      - "!README.txt"
+
+asar: true
+compression: maximum
+
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: "APK-Studio-Pro-${version}-portable.${ext}"
+
+portable:
+  artifactName: "APK-Studio-Pro-${version}-portable.${ext}"
+  unpackDirName: "APK-Studio-Pro"

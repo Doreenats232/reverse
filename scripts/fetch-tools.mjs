@@ -34,7 +34,7 @@ async function download(url, dest) {
 }
 
 async function latestAsset(repo, match) {
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: UA });
+  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: process.env.GITHUB_TOKEN ? { ...UA, Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : UA });
   if (!res.ok) throw new Error(`GitHub API ${res.status} for ${repo}`);
   const json = await res.json();
   const asset = (json.assets ?? []).find((a) => match.test(a.name));

@@ -1,12 +1,14 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "apk-studio-pro",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "fetch-tools": "node scripts/fetch-tools.mjs",
+    "build:exe": "node scripts/build-exe.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -31,6 +33,11 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.7",
-    "vite-plugin-singlefile": "2.3.0"
-  }
+    "vite-plugin-singlefile": "2.3.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "description": "APK reverse-engineering and patching workbench",
+  "author": "APK Studio Pro",
+  "main": "electron/main.cjs"
 }

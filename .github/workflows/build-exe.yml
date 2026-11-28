@@ -1,0 +1,65 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Fetch engine (JRE, apktool, smali, signer, adb)
+        run: node scripts/fetch-tools.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Smoke-test engine tools
+        shell: bash
+        run: |
+          T=resources/tools
+          $T/jre/bin/java.exe -version
+          $T/jre/bin/java.exe -jar $T/apktool.jar --version
+          $T/jre/bin/java.exe -jar $T/baksmali.jar --version
+          $T/jre/bin/java.exe -jar $T/smali.jar --version
+          $T/jre/bin/java.exe -jar $T/uber-apk-signer.jar --version
+          $T/platform-tools/adb.exe version
+
+      - name: Build portable exe
+        run: node scripts/build-exe.mjs
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: List output
+        shell: bash
+        run: ls -lh release/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APK-Studio-Pro-portable
+          path: release/*.exe
+          compression-level: 0
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" release/*.exe --title "APK Studio Pro $TAG" --notes "Portable Windows build. Download the .exe and run it."

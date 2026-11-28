@@ -25,8 +25,19 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Probe download hosts
+        shell: bash
+        continue-on-error: true
+        run: |
+          for u in "https://bitbucket.org/JesusFreke/smali/downloads/smali-2.5.2.jar" "https://bitbucket.org/JesusFreke/smali/downloads/baksmali-2.5.2.jar" "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk" "https://dl.google.com/android/repository/platform-tools-latest-windows.zip"; do
+            c=$(curl -sIL -m 30 -o /dev/null -w "%{http_code}" "$u")
+            echo "::notice::$c ${u:0:90}"
+          done
+
       - name: Fetch engine (JRE, apktool, smali, signer, adb)
-        run: node scripts/fetch-tools.mjs
+        shell: bash
+        run: |
+          node scripts/fetch-tools.mjs 2>&1 | tee fetch.log || { echo "::error::$(tr '\n\r' '  ' < fetch.log | tail -c 900)"; exit 1; }
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
